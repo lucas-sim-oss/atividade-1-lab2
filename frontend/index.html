@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>~*~ SISTEMA DE ALUNOS v1.0 ~*~</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="pagina">
+        <!-- Barra de título estilo janela clássica -->
+        <header class="janela-topo">
+            <div class="barra-titulo">
+                <span>SISTEMA_ALUNOS.EXE — PORTA 3333</span>
+                <span class="botoes-janela" aria-hidden="true">[_] [□] [X]</span>
+            </div>
+
+            <div class="cabecalho-conteudo">
+                <pre class="ascii-logo" aria-hidden="true">
+   ___   _     _   _  _   _  ___  ___
+  / _ \ | |   | | | || \ | |/ _ \/ __|
+ / /_\ \| |   | | | ||  \| | | | \__ \
+ \_,_/\_|____|\___/  \_|\__|\___/|___/
+                </pre>
+                <h1>Portal de Cadastro de Alunos</h1>
+                <p class="subtitulo">Secretaria Virtual • Banco em Memória (Express)</p>
+
+                <div class="status-api">
+                    <span class="led" id="api-led"></span>
+                    <span>Status da API (<code>GET /</code>): <strong id="api-status">Verificando...</strong></span>
+                    <button type="button" id="btn-testar-api">Testar Conexão</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Aviso / Feedback das operações -->
+        <div id="mensagem-sistema" class="aviso-box" role="status" aria-live="polite">
+            Pronto. Aguardando comando...
+        </div>
+
+        <main class="grade-principal">
+            <!-- Cadastro e Edição (POST /alunos e PUT /alunos/:id) -->
+            <section class="painel">
+                <fieldset>
+                    <legend id="form-titulo">Cadastrar Novo Aluno (POST /alunos)</legend>
+
+                    <form id="form-aluno">
+                        <input type="hidden" id="aluno-id">
+
+                        <div class="campo">
+                            <label for="nome">Nome do Aluno:</label>
+                            <input type="text" id="nome" name="nome" placeholder="Ex: Maria Souza" required>
+                        </div>
+
+                        <div class="campo">
+                            <label for="matricula">Matrícula:</label>
+                            <input type="text" id="matricula" name="matricula" placeholder="Ex: 2026001" required>
+                        </div>
+
+                        <div class="linha-notas">
+                            <div class="campo">
+                                <label for="nota1">Nota 1:</label>
+                                <input type="number" id="nota1" name="nota1" step="0.1" min="0" max="10" placeholder="0.0" required>
+                            </div>
+
+                            <div class="campo">
+                                <label for="nota2">Nota 2:</label>
+                                <input type="number" id="nota2" name="nota2" step="0.1" min="0" max="10" placeholder="0.0" required>
+                            </div>
+                        </div>
+
+                        <div class="acoes-form">
+                            <button type="submit" id="btn-salvar">Salvar Aluno</button>
+                            <button type="button" id="btn-cancelar" hidden>Cancelar Edição</button>
+                        </div>
+                    </form>
+                </fieldset>
+            </section>
+
+            <!-- Consultas (GET /alunos?matricula=... e GET /alunos/:id) -->
+            <section class="painel">
+                <fieldset>
+                    <legend>Pesquisar Alunos</legend>
+
+                    <form id="form-filtro-matricula" class="form-busca">
+                        <label for="busca-matricula">Filtrar por Matrícula (<code>GET /alunos?matricula=</code>):</label>
+                        <div class="linha-busca">
+                            <input type="text" id="busca-matricula" placeholder="Digite a matrícula">
+                            <button type="submit">Filtrar</button>
+                        </div>
+                    </form>
+
+                    <hr class="divisor">
+
+                    <form id="form-busca-id" class="form-busca">
+                        <label for="busca-id">Buscar por ID (<code>GET /alunos/:id</code>):</label>
+                        <div class="linha-busca">
+                            <input type="number" id="busca-id" min="1" placeholder="Ex: 1">
+                            <button type="submit">Buscar ID</button>
+                        </div>
+                    </form>
+
+                    <div id="resultado-id" class="caixa-resultado-id" hidden></div>
+
+                    <hr class="divisor">
+
+                    <button type="button" id="btn-listar-todos" class="btn-bloco">
+                        Carregar Lista Completa (GET /alunos)
+                    </button>
+                </fieldset>
+            </section>
+        </main>
+
+        <!-- Tabela de Listagem -->
+        <section class="painel painel-tabela">
+            <fieldset>
+                <legend>Registros Cadastrados (<span id="total-alunos">0</span>)</legend>
+
+                <div class="tabela-wrapper">
+                    <table class="tabela-alunos">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>Matrícula</th>
+                                <th>Nota 1</th>
+                                <th>Nota 2</th>
+                                <th>Média</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista-alunos">
+                            <tr>
+                                <td colspan="7" class="vazio">Nenhum aluno cadastrado ainda.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </fieldset>
+        </section>
+
+        <footer class="rodape">
+            <p>★ Melhor visualizado em 800x600 • HTML Puro + CSS Retrô • Sem Frameworks ★</p>
+            <p class="contador">Visitantes: <span>0001997</span></p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
