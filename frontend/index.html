@@ -3,148 +3,242 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>~*~ SISTEMA DE ALUNOS v1.0 ~*~</title>
-    <link rel="stylesheet" href="style.css">
+    <title>~*~ Minhas Contas v1.0 ~*~</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="pagina">
-        <!-- Barra de título estilo janela clássica -->
-        <header class="janela-topo">
-            <div class="barra-titulo">
-                <span>SISTEMA_ALUNOS.EXE — PORTA 3333</span>
-                <span class="botoes-janela" aria-hidden="true">[_] [□] [X]</span>
-            </div>
-
-            <div class="cabecalho-conteudo">
-                <pre class="ascii-logo" aria-hidden="true">
-   ___   _     _   _  _   _  ___  ___
-  / _ \ | |   | | | || \ | |/ _ \/ __|
- / /_\ \| |   | | | ||  \| | | | \__ \
- \_,_/\_|____|\___/  \_|\__|\___/|___/
-                </pre>
-                <h1>Portal de Cadastro de Alunos</h1>
-                <p class="subtitulo">Secretaria Virtual • Banco em Memória (Express)</p>
-
-                <div class="status-api">
-                    <span class="led" id="api-led"></span>
-                    <span>Status da API (<code>GET /</code>): <strong id="api-status">Verificando...</strong></span>
-                    <button type="button" id="btn-testar-api">Testar Conexão</button>
-                </div>
-            </div>
+    <div class="janela">
+        <header class="barra-topo">
+            <span>MINHAS_CONTAS.HTM — SISTEMA FINANCEIRO</span>
+            <span class="controles-janela" aria-hidden="true">[_] [□] [X]</span>
         </header>
 
-        <!-- Aviso / Feedback das operações -->
-        <div id="mensagem-sistema" class="aviso-box" role="status" aria-live="polite">
-            Pronto. Aguardando comando...
+        <div class="cabecalho">
+            <h1>~*~ Controle de Contas Pessoais ~*~</h1>
+            <p class="descricao-topo">Registro simples de proventos (entradas) e despesas (saídas)</p>
+
+            <div id="barra-usuario" class="barra-usuario" hidden>
+                <span>Usuário logado: <strong id="usuario-info"></strong></span>
+                <button type="button" id="btn-sair">Sair da conta</button>
+            </div>
         </div>
 
-        <main class="grade-principal">
-            <!-- Cadastro e Edição (POST /alunos e PUT /alunos/:id) -->
-            <section class="painel">
+        <!-- Caixa de avisos / erros / resultados -->
+        <div id="feedback-banner" class="caixa-aviso" role="status" aria-live="polite">
+            Bem-vindo! Faça login ou crie uma conta para começar.
+        </div>
+
+        <!-- ÁREA DE LOGIN E CADASTRO -->
+        <main id="auth-view" class="conteudo-auth">
+            <div class="abas-auth" role="tablist">
+                <button type="button" id="tab-login" class="aba ativa" role="tab" aria-selected="true">
+                    [ Entrar ]
+                </button>
+                <button type="button" id="tab-register" class="aba" role="tab" aria-selected="false">
+                    [ Cadastrar Usuário ]
+                </button>
+            </div>
+
+            <!-- Formulário de Login -->
+            <form id="form-login" class="box-form">
                 <fieldset>
-                    <legend id="form-titulo">Cadastrar Novo Aluno (POST /alunos)</legend>
+                    <legend>Acesso ao Sistema (Login)</legend>
 
-                    <form id="form-aluno">
-                        <input type="hidden" id="aluno-id">
+                    <div class="campo">
+                        <label for="login-email">E-mail:</label>
+                        <input type="email" id="login-email" autocomplete="email" placeholder="seuemail@provedor.com" required>
+                    </div>
 
-                        <div class="campo">
-                            <label for="nome">Nome do Aluno:</label>
-                            <input type="text" id="nome" name="nome" placeholder="Ex: Maria Souza" required>
-                        </div>
+                    <div class="campo">
+                        <label for="login-senha">Senha:</label>
+                        <input type="password" id="login-senha" autocomplete="current-password" placeholder="******" required>
+                    </div>
 
-                        <div class="campo">
-                            <label for="matricula">Matrícula:</label>
-                            <input type="text" id="matricula" name="matricula" placeholder="Ex: 2026001" required>
-                        </div>
-
-                        <div class="linha-notas">
-                            <div class="campo">
-                                <label for="nota1">Nota 1:</label>
-                                <input type="number" id="nota1" name="nota1" step="0.1" min="0" max="10" placeholder="0.0" required>
-                            </div>
-
-                            <div class="campo">
-                                <label for="nota2">Nota 2:</label>
-                                <input type="number" id="nota2" name="nota2" step="0.1" min="0" max="10" placeholder="0.0" required>
-                            </div>
-                        </div>
-
-                        <div class="acoes-form">
-                            <button type="submit" id="btn-salvar">Salvar Aluno</button>
-                            <button type="button" id="btn-cancelar" hidden>Cancelar Edição</button>
-                        </div>
-                    </form>
+                    <button type="submit" class="btn-principal">Entrar</button>
                 </fieldset>
-            </section>
+            </form>
 
-            <!-- Consultas (GET /alunos?matricula=... e GET /alunos/:id) -->
-            <section class="painel">
+            <!-- Formulário de Cadastro -->
+            <form id="form-register" class="box-form" hidden>
                 <fieldset>
-                    <legend>Pesquisar Alunos</legend>
+                    <legend>Novo Cadastro</legend>
 
-                    <form id="form-filtro-matricula" class="form-busca">
-                        <label for="busca-matricula">Filtrar por Matrícula (<code>GET /alunos?matricula=</code>):</label>
-                        <div class="linha-busca">
-                            <input type="text" id="busca-matricula" placeholder="Digite a matrícula">
-                            <button type="submit">Filtrar</button>
-                        </div>
-                    </form>
+                    <div class="campo">
+                        <label for="reg-nome">Nome:</label>
+                        <input type="text" id="reg-nome" autocomplete="name" placeholder="Seu nome" required>
+                    </div>
 
-                    <hr class="divisor">
+                    <div class="campo">
+                        <label for="reg-email">E-mail:</label>
+                        <input type="email" id="reg-email" autocomplete="email" placeholder="seuemail@provedor.com" required>
+                    </div>
 
-                    <form id="form-busca-id" class="form-busca">
-                        <label for="busca-id">Buscar por ID (<code>GET /alunos/:id</code>):</label>
-                        <div class="linha-busca">
-                            <input type="number" id="busca-id" min="1" placeholder="Ex: 1">
-                            <button type="submit">Buscar ID</button>
-                        </div>
-                    </form>
+                    <div class="campo">
+                        <label for="reg-senha">Senha (mínimo 6 caracteres):</label>
+                        <input type="password" id="reg-senha" autocomplete="new-password" minlength="6" placeholder="******" required>
+                    </div>
 
-                    <div id="resultado-id" class="caixa-resultado-id" hidden></div>
-
-                    <hr class="divisor">
-
-                    <button type="button" id="btn-listar-todos" class="btn-bloco">
-                        Carregar Lista Completa (GET /alunos)
-                    </button>
+                    <button type="submit" class="btn-principal">Criar Conta</button>
                 </fieldset>
-            </section>
+            </form>
         </main>
 
-        <!-- Tabela de Listagem -->
-        <section class="painel painel-tabela">
-            <fieldset>
-                <legend>Registros Cadastrados (<span id="total-alunos">0</span>)</legend>
+        <!-- ÁREA LOGADA (RESUMO + CRUD DE LANÇAMENTOS) -->
+        <div id="app-view" class="conteudo-app" hidden>
+            <!-- Filtro de Mês/Ano + Resumo Mensal -->
+            <section class="secao">
+                <fieldset>
+                    <legend>Resumo Mensal</legend>
 
-                <div class="tabela-wrapper">
-                    <table class="tabela-alunos">
+                    <div class="filtro-periodo">
+                        <label for="filtro-mes">Mês:</label>
+                        <select id="filtro-mes">
+                            <option value="">Todos</option>
+                            <option value="1">01 - Janeiro</option>
+                            <option value="2">02 - Fevereiro</option>
+                            <option value="3">03 - Março</option>
+                            <option value="4">04 - Abril</option>
+                            <option value="5">05 - Maio</option>
+                            <option value="6">06 - Junho</option>
+                            <option value="7">07 - Julho</option>
+                            <option value="8">08 - Agosto</option>
+                            <option value="9">09 - Setembro</option>
+                            <option value="10">10 - Outubro</option>
+                            <option value="11">11 - Novembro</option>
+                            <option value="12">12 - Dezembro</option>
+                        </select>
+
+                        <label for="filtro-ano">Ano:</label>
+                        <input type="number" id="filtro-ano" min="2000" max="2100">
+                    </div>
+
+                    <table class="tabela-resumo">
                         <thead>
                             <tr>
-                                <th>ID</th>
-                                <th>Nome</th>
-                                <th>Matrícula</th>
-                                <th>Nota 1</th>
-                                <th>Nota 2</th>
-                                <th>Média</th>
-                                <th>Ações</th>
+                                <th>Total de Proventos (+)</th>
+                                <th>Total de Despesas (-)</th>
+                                <th>Saldo do Período</th>
+                                <th>Registros</th>
                             </tr>
                         </thead>
-                        <tbody id="lista-alunos">
+                        <tbody>
                             <tr>
-                                <td colspan="7" class="vazio">Nenhum aluno cadastrado ainda.</td>
+                                <td id="resumo-proventos" class="valor-provento">R$ 0,00</td>
+                                <td id="resumo-despesas" class="valor-despesa">R$ 0,00</td>
+                                <td id="resumo-saldo" class="valor-saldo">R$ 0,00</td>
+                                <td id="resumo-qtd">0</td>
                             </tr>
                         </tbody>
                     </table>
-                </div>
-            </fieldset>
-        </section>
+                </fieldset>
+            </section>
+
+            <div class="grade-duas-colunas">
+                <!-- Formulário de Cadastro / Edição -->
+                <section class="secao">
+                    <fieldset>
+                        <legend id="form-lancamento-titulo">Novo Lançamento</legend>
+
+                        <form id="form-lancamento">
+                            <input type="hidden" id="lancamento-id">
+
+                            <div class="campo">
+                                <label for="lanc-tipo">Tipo:</label>
+                                <select id="lanc-tipo" required>
+                                    <option value="despesa">Despesa (Saída)</option>
+                                    <option value="provento">Provento (Entrada)</option>
+                                </select>
+                            </div>
+
+                            <div class="campo">
+                                <label for="lanc-descricao">Descrição:</label>
+                                <input type="text" id="lanc-descricao" placeholder="Ex: Salário, Mercado, Ônibus" required>
+                            </div>
+
+                            <div class="linha-dupla">
+                                <div class="campo">
+                                    <label for="lanc-valor">Valor (R$):</label>
+                                    <input type="number" id="lanc-valor" step="0.01" min="0.01" placeholder="0.00" required>
+                                </div>
+
+                                <div class="campo">
+                                    <label for="lanc-data">Data:</label>
+                                    <input type="date" id="lanc-data" required>
+                                </div>
+                            </div>
+
+                            <div class="campo">
+                                <label for="lanc-categoria">Categoria:</label>
+                                <input type="text" id="lanc-categoria" list="lista-categorias" placeholder="Ex: Alimentação, Salário" required>
+                                <datalist id="lista-categorias">
+                                    <option value="Salário"></option>
+                                    <option value="Bolsa"></option>
+                                    <option value="Serviços"></option>
+                                    <option value="Alimentação"></option>
+                                    <option value="Transporte"></option>
+                                    <option value="Moradia"></option>
+                                    <option value="Saúde"></option>
+                                    <option value="Lazer"></option>
+                                </datalist>
+                            </div>
+
+                            <div class="botoes-form">
+                                <button type="submit" id="btn-salvar-lancamento" class="btn-principal">
+                                    Salvar Lançamento
+                                </button>
+                                <button type="button" id="btn-cancelar-edicao" hidden>
+                                    Cancelar
+                                </button>
+                            </div>
+                        </form>
+                    </fieldset>
+                </section>
+
+                <!-- Tabela de Lançamentos -->
+                <section class="secao">
+                    <fieldset>
+                        <legend>Meus Lançamentos</legend>
+
+                        <div class="filtros-lista">
+                            <select id="filtro-tipo" aria-label="Filtrar por tipo">
+                                <option value="">Todos os tipos</option>
+                                <option value="provento">Apenas Proventos</option>
+                                <option value="despesa">Apenas Despesas</option>
+                            </select>
+
+                            <input type="search" id="filtro-categoria" placeholder="Filtrar por categoria..." aria-label="Filtrar por categoria">
+                        </div>
+
+                        <div class="tabela-scroll">
+                            <table class="tabela-extrato">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Data</th>
+                                        <th>Descrição</th>
+                                        <th>Categoria</th>
+                                        <th>Tipo</th>
+                                        <th>Valor</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabela-lancamentos">
+                                    <tr>
+                                        <td colspan="7" class="celula-vazia">Nenhum lançamento encontrado.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </fieldset>
+                </section>
+            </div>
+        </div>
 
         <footer class="rodape">
-            <p>★ Melhor visualizado em 800x600 • HTML Puro + CSS Retrô • Sem Frameworks ★</p>
-            <p class="contador">Visitantes: <span>0001997</span></p>
+            <span>★ Feito em HTML + CSS + JS puro • Node.js + Express + JWT ★</span>
         </footer>
     </div>
 
-    <script src="script.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>
